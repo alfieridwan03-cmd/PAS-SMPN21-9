@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulasi Ujian Informatika SMPN 21</title>
+<style>
+:root{--blue:#1d4f91;--light:#edf4fc;--ink:#1c2736;--muted:#65758b;--line:#dce4ee;--green:#17643a;--red:#9b3b2e}
+*{box-sizing:border-box}body{margin:0;padding:18px;background:#f1f4f8;color:var(--ink);font:16px/1.55 Arial,sans-serif}
+.wrap{max-width:960px;margin:auto;background:#fff;padding:26px;border-radius:16px;box-shadow:0 8px 28px #1d355710}
+h1{font-size:1.55rem;margin:0 0 8px}h2{font-size:1.2rem}.muted{color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+.stat{background:var(--light);padding:13px;border-radius:10px}.stat b{display:block;font-size:1.15rem}
+button{background:var(--blue);color:white;border:0;padding:11px 16px;border-radius:8px;font-size:1rem;cursor:pointer}
+button.alt{background:#e8edf4;color:var(--ink)}button:disabled{opacity:.4;cursor:not-allowed}
+input[type=text]{width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;font:inherit}
+.hidden{display:none!important}.top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.tag{background:var(--light);color:var(--blue);padding:4px 10px;border-radius:20px;font-size:.85rem;font-weight:bold}
+.bar{height:8px;background:#e8edf3;border-radius:9px;margin:16px 0;overflow:hidden}.bar span{height:100%;display:block;background:var(--blue);width:0}
+.question{font-size:1.12rem;font-weight:600;margin:20px 0}.option{display:flex;gap:10px;padding:12px;border:1px solid var(--line);border-radius:9px;margin:9px 0;cursor:pointer}
+.option:hover{background:#f7faff}.option input{margin-top:5px}.nav{display:flex;justify-content:space-between;gap:10px;margin-top:20px;flex-wrap:wrap}
+.small{font-size:.92rem}.note{background:#fff8e8;border-left:4px solid #d49a2a;padding:12px 14px;border-radius:8px}
+.score{text-align:center;font-size:2.5rem;font-weight:bold;color:var(--blue)}.review{margin-top:22px;text-align:left}
+.review-item{border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}.correct{color:var(--green);font-weight:bold}.wrong{color:var(--red);font-weight:bold}
+.gridnav{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:14px 0}.gridnav button{padding:7px 2px;background:#e8edf4;color:var(--ink);font-size:.9rem}.gridnav button.answered{background:#dcecfb;color:var(--blue)}.gridnav button.current{outline:2px solid var(--blue)}
+@media(max-width:620px){body{padding:8px}.wrap{padding:17px}.stats{grid-template-columns:1fr}.question{font-size:1rem}.gridnav{grid-template-columns:repeat(5,1fr)}}
+</style></head>
+<body><main class="wrap">
+<section id="intro">
+<h1>Simulasi Ujian Informatika</h1>
+<p class="muted">Sekolah: <b>SMPN 21</b></p>
+<p>Latihan ini memuat empat materi sesuai kisi-kisi: Konversi Bilangan, Struktur Data, VLOOKUP dan Data Validation, serta Jaringan Komputer.</p>
+<div class="stats">
+<div class="stat"><b>30 soal</b>Pilihan Ganda</div>
+<div class="stat"><b>10 soal</b>Benar / Salah</div>
+<div class="stat"><b>60 menit</b>Waktu pengerjaan</div>
+</div>
+<p class="small muted">Setiap soal bernilai 2,5 poin. Nilai maksimal 100. Jawaban pilihan ganda dan benar/salah diperiksa otomatis. Pembahasan setiap soal ditampilkan setelah ujian selesai.</p>
+<div class="note small"><b>Catatan materi:</b> Soal VLOOKUP dan Data Validation disusun berdasarkan konsep dasar Excel sesuai kisi-kisi. Topik tersebut tidak ditemukan secara eksplisit pada catatan, ebook, atau PPTX yang dilampirkan.</div>
+<p><label for="student">Nama peserta</label><input id="student" type="text" placeholder="Masukkan nama peserta"></p>
+<p><button id="start">Mulai ujian</button></p>
+</section>
+
+<section id="quiz" class="hidden">
+<div class="top"><div><h1>Ujian Informatika</h1><span id="who" class="muted"></span></div><div><span id="category" class="tag"></span> <b id="clock">60:00</b></div></div>
+<div class="bar"><span id="progress"></span></div>
+<div class="top muted"><span id="count"></span><span id="topic"></span></div>
+<div id="prompt" class="question"></div><div id="choices"></div>
+<div class="nav"><button class="alt" id="prev">Sebelumnya</button><button id="next">Berikutnya</button></div>
+<h3 class="small">Navigasi soal</h3><div id="gridnav" class="gridnav"></div>
+<p class="small muted">Pilih nomor untuk berpindah soal. Jawaban tersimpan selama halaman ujian terbuka.</p>
+</section>
+
+<section id="result" class="hidden">
+<h1>Hasil Simulasi</h1><p id="participant"></p><div id="score" class="score"></div><p id="detail"></p>
+<div id="review" class="review"></div><button onclick="location.reload()">Ulangi simulasi</button>
+</section></main>
+
+<script>
+const bank = {"questions": [["Konversi Bilangan", "Bilangan biner 111₂ jika dikonversi ke bilangan oktal menjadi ...", ["5₈", "6₈", "7₈", "8₈"], 2, "Kelompokkan digit biner dari kanan menjadi tiga bit: 111₂ sama dengan 7₈."], ["Konversi Bilangan", "Nilai desimal dari bilangan oktal 12₈ adalah ...", ["8", "10", "12", "14"], 1, "12₈ = (1 × 8¹) + (2 × 8⁰) = 8 + 2 = 10."], ["Konversi Bilangan", "Nilai desimal dari bilangan heksadesimal 1B₁₆ adalah ...", ["17", "26", "27", "28"], 2, "Dalam heksadesimal, B bernilai 11. Jadi (1 × 16) + 11 = 27."], ["Konversi Bilangan", "Bilangan oktal 4567₈ jika dikonversi ke biner adalah ...", ["100 101 110 111", "100 110 101 111", "101 100 110 111", "100 101 111 110"], 0, "Setiap digit oktal diubah menjadi tiga bit: 4=100, 5=101, 6=110, dan 7=111."], ["Konversi Bilangan", "Hasil konversi 101101₂ ke bilangan desimal adalah ...", ["43", "44", "45", "46"], 2, "101101₂ = 32 + 8 + 4 + 1 = 45."], ["Konversi Bilangan", "Bilangan desimal 26 jika dikonversi ke biner adalah ...", ["11001₂", "11010₂", "11100₂", "10110₂"], 1, "26 = 16 + 8 + 2, sehingga bentuk binernya 11010₂."], ["Konversi Bilangan", "Dalam sistem bilangan heksadesimal, simbol setelah angka 9 adalah ...", ["A", "B", "C", "D"], 0, "Sistem heksadesimal menggunakan 16 simbol: 0 sampai 9, kemudian A sampai F. A bernilai 10."], ["Struktur Data", "Struktur data adalah ...", ["Cara mengatur dan menyimpan data agar mudah digunakan", "Perangkat untuk menghubungkan komputer ke internet", "Bahasa untuk membuat presentasi", "Cara memperbesar kapasitas monitor"], 0, "Struktur data merupakan cara mengatur dan menyimpan data agar lebih mudah digunakan."], ["Struktur Data", "Array merupakan struktur data yang umumnya menyimpan ...", ["Elemen dengan tipe data yang sama dalam satu kumpulan", "Hanya satu data berupa gambar", "Data tanpa posisi atau indeks", "Data yang selalu terhubung ke internet"], 0, "Array menyimpan kumpulan elemen dengan tipe yang sama dan setiap elemen dapat diakses melalui indeks."], ["Struktur Data", "Keuntungan utama array adalah ...", ["Elemen dapat diakses langsung menggunakan indeks", "Tidak membutuhkan memori", "Ukuran selalu dapat berubah tanpa batas", "Tidak memiliki urutan elemen"], 0, "Indeks memungkinkan elemen array diakses langsung berdasarkan posisinya."], ["Struktur Data", "Linked list menghubungkan elemen data melalui ...", ["Rumus dan fungsi", "Pointer atau penunjuk", "Warna sel", "Alamat situs web"], 1, "Linked list terdiri atas node yang saling terhubung melalui pointer atau penunjuk."], ["Struktur Data", "Salah satu kelebihan linked list dibandingkan array adalah ...", ["Elemen dapat ditambahkan atau dihapus lebih fleksibel", "Semua elemen harus bersebelahan di memori", "Akses setiap elemen selalu menggunakan indeks langsung", "Tidak membutuhkan pointer"], 0, "Linked list lebih fleksibel untuk penambahan atau penghapusan elemen, meskipun membutuhkan pointer."], ["Struktur Data", "Stack menggunakan prinsip ...", ["FIFO (First In First Out)", "LIFO (Last In First Out)", "Acak", "Data terkecil keluar lebih dahulu"], 1, "Stack menggunakan prinsip LIFO, yaitu data yang terakhir masuk akan keluar lebih dahulu."], ["Struktur Data", "Queue menggunakan prinsip ...", ["LIFO", "FIFO", "Data terbesar keluar lebih dahulu", "Data terkecil masuk terakhir"], 1, "Queue menggunakan prinsip FIFO, yaitu data yang pertama masuk akan keluar lebih dahulu."], ["Struktur Data", "Struktur data tree paling tepat digunakan untuk menggambarkan ...", ["Hubungan bertingkat seperti folder dan subfolder", "Daftar belanja tanpa hubungan", "Kumpulan angka acak saja", "Urutan antrean di loket"], 0, "Tree menggambarkan hubungan hierarkis. Root berada di bagian awal, sedangkan cabang dan leaf berada di bawahnya."], ["VLOOKUP dan Data Validation", "Fungsi VLOOKUP pada Microsoft Excel digunakan untuk ...", ["Mencari data secara vertikal pada tabel", "Menjumlahkan seluruh angka", "Menghapus data ganda secara otomatis", "Membuat diagram lingkaran"], 0, "VLOOKUP mencari nilai pada kolom pertama tabel, lalu mengambil data dari kolom lain pada baris yang sama."], ["VLOOKUP dan Data Validation", "Huruf V pada VLOOKUP merujuk pada kata ...", ["Variable", "Vertical", "Value", "Visual"], 1, "V berarti Vertical atau vertikal, yaitu pencarian data berdasarkan kolom."], ["VLOOKUP dan Data Validation", "Pada rumus =VLOOKUP(A2;D2:F10;2;FALSE), angka 2 menunjukkan ...", ["Nomor baris yang dicari", "Nomor kolom hasil yang diambil dari tabel", "Jumlah data yang dicari", "Nilai yang harus dijumlahkan"], 1, "Angka 2 adalah indeks kolom pada tabel D2:F10 yang menjadi sumber nilai hasil."], ["VLOOKUP dan Data Validation", "Argumen FALSE pada VLOOKUP digunakan untuk ...", ["Mencari kecocokan tepat (exact match)", "Mencari nilai terbesar", "Mengurutkan tabel", "Menghitung jumlah data"], 0, "FALSE meminta VLOOKUP mencari kecocokan yang tepat."], ["VLOOKUP dan Data Validation", "Pada VLOOKUP, nilai yang dicari harus berada pada ...", ["Kolom paling kanan tabel", "Kolom pertama dari rentang tabel pencarian", "Baris paling bawah", "Sel yang berwarna kuning"], 1, "VLOOKUP mencari nilai pada kolom pertama dari table_array."], ["VLOOKUP dan Data Validation", "Fitur Data Validation pada Excel berguna untuk ...", ["Membatasi atau mengatur jenis data yang boleh dimasukkan ke sel", "Mengubah Excel menjadi browser", "Menghapus seluruh rumus", "Menggabungkan semua worksheet"], 0, "Data Validation mengatur aturan input, misalnya hanya angka dalam rentang tertentu atau pilihan dari daftar."], ["VLOOKUP dan Data Validation", "Jika ingin membuat pilihan kelas X, XI, dan XII dalam sebuah sel, pengaturan Data Validation yang tepat adalah ...", ["Whole Number", "Date", "List", "Text to Columns"], 2, "Pilihan List membuat menu pilihan berdasarkan daftar nilai yang ditentukan."], ["Jaringan Komputer", "Jaringan komputer adalah ...", ["Kumpulan perangkat yang saling terhubung untuk bertukar data dan berbagi sumber daya", "Kumpulan komputer yang tidak dapat berkomunikasi", "Program untuk menggambar", "Perangkat untuk mencetak dokumen saja"], 0, "Jaringan komputer menghubungkan dua perangkat atau lebih agar dapat bertukar data dan berbagi sumber daya."], ["Jaringan Komputer", "Jaringan yang mencakup area kecil seperti rumah, laboratorium, atau sekolah disebut ...", ["WAN", "MAN", "LAN", "PAN"], 2, "LAN (Local Area Network) mencakup area geografis yang relatif kecil."], ["Jaringan Komputer", "Jaringan yang mencakup wilayah satu kota disebut ...", ["LAN", "MAN", "WAN", "USB"], 1, "MAN (Metropolitan Area Network) mencakup area metropolitan atau satu kota."], ["Jaringan Komputer", "Jaringan dengan jangkauan sangat luas, misalnya antarnegara, disebut ...", ["LAN", "MAN", "WAN", "NIC"], 2, "WAN (Wide Area Network) mencakup wilayah geografis yang sangat luas. Internet merupakan contoh jaringan antarjaringan."], ["Jaringan Komputer", "Perangkat yang menghubungkan beberapa komputer dalam satu jaringan lokal dan meneruskan data ke perangkat tujuan adalah ...", ["Modem", "Switch", "Monitor", "Keyboard"], 1, "Switch menghubungkan perangkat dalam satu LAN dan meneruskan data ke perangkat penerima berdasarkan MAC address."], ["Jaringan Komputer", "Perangkat yang menghubungkan jaringan berbeda dan memilih jalur paket data adalah ...", ["Router", "Mouse", "Printer", "Scanner"], 0, "Router menghubungkan jaringan yang berbeda dan memilih jalur berdasarkan alamat IP tujuan."], ["Jaringan Komputer", "Perangkat yang menyediakan koneksi Wi-Fi agar ponsel dan laptop dapat terhubung tanpa kabel adalah ...", ["Switch", "Modem", "Access Point", "NIC kabel saja"], 2, "Access Point memancarkan koneksi nirkabel agar perangkat dapat terhubung melalui Wi-Fi."], ["Jaringan Komputer", "Kabel UTP tersusun dari ...", ["Dua inti kabel serat optik", "Empat pasang kabel tembaga berpilin", "Satu kawat baja tebal", "Enam kabel listrik tanpa pelindung"], 1, "UTP (Unshielded Twisted Pair) memiliki empat pasang atau delapan inti kabel tembaga yang dipilin."]], "trueFalse": [["Jaringan Komputer", "LAN umumnya digunakan untuk menghubungkan perangkat dalam area kecil seperti rumah atau laboratorium.", true, "LAN mencakup area kecil, misalnya rumah, sekolah, atau laboratorium."], ["Jaringan Komputer", "Router memiliki tugas utama menghubungkan perangkat dalam satu LAN saja, sedangkan switch memilih jalur antarjaringan berdasarkan alamat IP.", false, "Pernyataan terbalik. Switch menghubungkan perangkat dalam satu jaringan, sedangkan router menghubungkan jaringan berbeda dan memilih jalur data."], ["Jaringan Komputer", "Modem membantu menerjemahkan sinyal dari penyedia layanan internet agar dapat dipahami perangkat jaringan.", true, "Modem (Modulator Demodulator) menerjemahkan sinyal dari dan menuju jaringan penyedia layanan."], ["Jaringan Komputer", "Access Point menyediakan koneksi nirkabel bagi perangkat seperti ponsel dan laptop.", true, "Access Point memancarkan Wi-Fi agar perangkat dapat terhubung tanpa kabel."], ["Konversi Bilangan", "Bilangan biner hanya menggunakan dua simbol, yaitu 0 dan 1.", true, "Sistem bilangan biner berbasis 2 dan hanya menggunakan digit 0 serta 1."], ["Konversi Bilangan", "Bilangan oktal menggunakan digit 0 sampai 8.", false, "Oktal berbasis 8, sehingga digit yang digunakan hanya 0 sampai 7."], ["Struktur Data", "Stack menerapkan prinsip FIFO, yaitu data yang pertama masuk akan keluar lebih dahulu.", false, "Stack menerapkan LIFO. FIFO merupakan prinsip yang digunakan queue."], ["Struktur Data", "Pada struktur tree, simpul paling awal disebut root dan simpul yang tidak memiliki child disebut leaf.", true, "Root adalah simpul akar, sedangkan leaf merupakan simpul yang tidak memiliki anak."], ["VLOOKUP dan Data Validation", "VLOOKUP digunakan untuk mencari data secara vertikal berdasarkan nilai pada kolom pertama tabel pencarian.", true, "VLOOKUP melakukan pencarian vertikal dan menggunakan kolom pertama pada rentang tabel sebagai acuan."], ["VLOOKUP dan Data Validation", "Data Validation dapat digunakan untuk membuat daftar pilihan agar pengguna memilih salah satu nilai yang telah ditentukan.", true, "Data Validation dengan pengaturan List dapat membatasi input menjadi pilihan dari daftar."]]};
+const all = [...bank.questions.map((q,i)=>({type:"PG",topic:q[0],text:q[1],choices:q[2],answer:q[3],explain:q[4],id:i})),
+...bank.trueFalse.map((q,i)=>({type:"BS",topic:q[0],text:q[1],answer:q[2],explain:q[3],id:i}))];
+let current=0,answers=Array(all.length).fill(null),seconds=3600,timer=null,finished=false;
+const $=id=>document.getElementById(id);
+function show(id){["intro","quiz","result"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
+function start(){
+ const name=$("student").value.trim();if(!name){alert("Masukkan nama peserta terlebih dahulu.");$("student").focus();return}
+ $("who").textContent="Peserta: "+name;show("quiz");render();timer=setInterval(()=>{seconds--;clock();if(seconds<=0)finish(true)},1000)
+}
+function clock(){$("clock").textContent=String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0")}
+function render(){
+ const q=all[current];$("category").textContent=q.type==="PG"?"Pilihan Ganda":"Benar / Salah";
+ $("count").textContent=`Soal ${current+1} dari ${all.length}`;$("topic").textContent=q.topic;
+ $("prompt").textContent=q.text;$("choices").innerHTML="";
+ const opts=q.type==="PG"?q.choices:["Benar","Salah"];
+ opts.forEach((v,i)=>{const lab=document.createElement("label");lab.className="option";
+ const inp=document.createElement("input");inp.type="radio";inp.name="answer";inp.checked=answers[current]===i;
+ inp.addEventListener("change",()=>{answers[current]=i;renderNav()});
+ const span=document.createElement("span");span.textContent=(q.type==="PG"?String.fromCharCode(65+i)+". ":"")+v;
+ lab.append(inp,span);$("choices").append(lab)});
+ $("prev").disabled=current===0;$("next").textContent=current===all.length-1?"Selesaikan ujian":"Berikutnya";
+ $("progress").style.width=((current+1)/all.length*100)+"%";renderNav()
+}
+function renderNav(){
+ const el=$("gridnav");el.innerHTML="";
+ all.forEach((q,i)=>{const b=document.createElement("button");b.textContent=i+1;
+ if(answers[i]!==null)b.classList.add("answered");if(i===current)b.classList.add("current");
+ b.addEventListener("click",()=>{current=i;render()});el.append(b)})
+}
+function finish(auto=false){
+ if(finished)return;
+ const unanswered=answers.filter(x=>x===null).length;
+ if(!auto&&unanswered>0&&!confirm(`Masih ada ${unanswered} soal belum dijawab. Tetap selesaikan ujian?`))return;
+ finished=true;clearInterval(timer);
+ let correct=0;all.forEach((q,i)=>{const expected=q.type==="PG"?q.answer:(q.answer?0:1);if(answers[i]===expected)correct++});
+ const score=correct/all.length*100;show("result");
+ $("participant").textContent="Peserta: "+$("student").value.trim();
+ $("score").textContent=score.toFixed(1);$("detail").textContent=`Jawaban benar: ${correct} dari ${all.length}. Jawaban salah atau kosong: ${all.length-correct}. ${auto?"Waktu ujian telah habis.":""}`;
+ const review=$("review");review.innerHTML="<h2>Pembahasan dan Evaluasi Jawaban</h2>";
+ all.forEach((q,i)=>{const expected=q.type==="PG"?q.answer:(q.answer?0:1);
+ const user=answers[i];const ok=user===expected;const box=document.createElement("div");box.className="review-item";
+ const h=document.createElement("b");h.textContent=`${i+1}. [${q.topic}] ${q.text}`;
+ const status=document.createElement("p");status.className=ok?"correct":"wrong";status.textContent=ok?"Benar":"Belum tepat";
+ const your=document.createElement("p");your.textContent="Jawaban kamu: "+(user===null?"Tidak dijawab":q.type==="PG"?q.choices[user]:(user===0?"Benar":"Salah"));
+ const right=document.createElement("p");right.textContent="Jawaban benar: "+(q.type==="PG"?q.choices[q.answer]:(q.answer?"Benar":"Salah"));
+ const exp=document.createElement("p");exp.className="small";exp.textContent="Pembahasan: "+q.explain;
+ box.append(h,status,your,right,exp);review.append(box)
+ })
+ window.scrollTo(0,0)
+}
+$("start").addEventListener("click",start);
+$("prev").addEventListener("click",()=>{if(current>0){current--;render()}});
+$("next").addEventListener("click",()=>{if(current<all.length-1){current++;render()}else finish()});
+</script></body></html>
